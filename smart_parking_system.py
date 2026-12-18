@@ -1,10 +1,6 @@
 """
 SMART PARKING SYSTEM  -  Data Structures Course Project
 =======================================================
-Run with:  python smart_parking_system.py      (needs Python 3.8+, tkinter only)
-
-Every data structure below is implemented by hand and does a real job:
-
   LINKED LIST : the parking lot itself (each slot is a node pointing to the next)
   QUEUE (FIFO): cars waiting when the lot is full; first in line parks first
   STACK (LIFO): action history, powers the "Undo" button
@@ -23,10 +19,6 @@ from tkinter import filedialog, messagebox, ttk
 
 INF = float("inf")
 
-
-# =====================================================================
-#  DATA STRUCTURES
-# =====================================================================
 class Vehicle:
     RATE_MULTIPLIER = {"Car": 1.0, "Motorcycle": 0.5, "EV": 0.8, "Truck": 2.0}
 
@@ -35,8 +27,6 @@ class Vehicle:
         self.vtype = vtype
         self.entry_time = time.time()
 
-
-# ---------------------------- LINKED LIST ----------------------------
 class SlotNode:
     """One parking slot = one node in a singly linked list."""
 
@@ -101,9 +91,7 @@ class SlotList:
 
     def count_free(self, zone=None):
         return sum(1 for n in self if n.vehicle is None and (zone is None or n.zone == zone))
-
-
-# ------------------------------- STACK -------------------------------
+      
 class Stack:
     def __init__(self):
         self._items = []
@@ -126,8 +114,6 @@ class Stack:
     def top_first(self):
         return list(reversed(self._items))
 
-
-# ------------------------------- QUEUE -------------------------------
 class Queue:
     def __init__(self):
         self._items = deque()
@@ -160,8 +146,6 @@ class Queue:
     def __iter__(self):
         return iter(self._items)
 
-
-# --------------------------- BINARY SEARCH TREE ---------------------------
 class BSTNode:
     def __init__(self, key, vehicle):
         self.key, self.vehicle = key, vehicle
@@ -262,8 +246,6 @@ class BST:
             return 0 if n is None else 1 + max(h(n.left), h(n.right))
         return h(self.root)
 
-
-# -------------------------------- GRAPH --------------------------------
 class Graph:
     """Weighted undirected graph (adjacency dictionary) with closable roads."""
 
@@ -353,10 +335,6 @@ class Graph:
             path.append(prev[path[-1]])
         return path[::-1], dist[dst]
 
-
-# =====================================================================
-#  PARKING SYSTEM LOGIC (no GUI code here, easy to test)
-# =====================================================================
 class ParkingSystem:
     BASE_RATE = 1.50  # dollars per started hour
 
@@ -414,7 +392,6 @@ class ParkingSystem:
         self.registry.insert(vehicle.plate, vehicle)
         self.history.push(("PARK", vehicle.plate, slot.slot_id, from_queue))
 
-    # ---------- operations ----------
     def park(self, raw_plate, vtype="Car"):
         plate = self.clean_plate(raw_plate)
         if not plate:
@@ -543,10 +520,6 @@ class ParkingSystem:
             self.log_msg(f"Slot {slot_id} removed from the linked list.")
         return ok
 
-
-# =====================================================================
-#  GUI
-# =====================================================================
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -577,7 +550,6 @@ class App(tk.Tk):
                   padding=4).pack(fill="x", side="bottom")
         self.refresh_all()
 
-    # -------------------- shared helpers --------------------
     def report(self, status, msg):
         self.status_var.set(msg)
         if status == "error":
@@ -607,7 +579,6 @@ class App(tk.Tk):
         widget.insert("end", content)
         widget.configure(state="disabled")
 
-    # -------------------- tab 1: dashboard --------------------
     def _tab_dashboard(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Dashboard")
@@ -713,7 +684,6 @@ class App(tk.Tk):
             y += 70
         c.configure(scrollregion=c.bbox("all") or (0, 0, 0, 0))
 
-    # -------------------- tab 2: linked list --------------------
     def _tab_linked_list(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Linked List (Slots)")
@@ -766,7 +736,6 @@ class App(tk.Tk):
                 return
         self.ll_info.set(f"{plate} not found after scanning all {steps} node(s).")
 
-    # -------------------- tab 3: queue --------------------
     def _tab_queue(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Queue (Waiting)")
@@ -798,7 +767,6 @@ class App(tk.Tk):
         v = self.sys.queue.peek()
         self.q_info.set(f"Front of queue: {v.plate} ({v.vtype})" if v else "The queue is empty.")
 
-    # -------------------- tab 4: stack --------------------
     def _tab_stack(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Stack (Undo)")
@@ -826,7 +794,6 @@ class App(tk.Tk):
         self.sys.history.clear()
         self.report("ok", "Undo history cleared.")
 
-    # -------------------- tab 5: tree --------------------
     def _tab_tree(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Binary Search Tree")
@@ -904,7 +871,6 @@ class App(tk.Tk):
             c.create_text(x, y, text=key, font=("Consolas", 9, "bold"))
         c.configure(scrollregion=(0, 0, counter[0] * 85 + 60, 100 + self.sys.registry.height() * 70))
 
-    # -------------------- tab 6: graph --------------------
     def _tab_graph(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Graph (Road Map)")
@@ -1012,7 +978,6 @@ class App(tk.Tk):
         if idx >= 0:
             self.road_combo.current(idx)
 
-    # -------------------- tab 7: log --------------------
     def _tab_log(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="Activity Log")
@@ -1031,7 +996,6 @@ class App(tk.Tk):
         self.sys.log.clear()
         self.refresh_all()
 
-    # -------------------- tab 8: guide --------------------
     def _tab_guide(self):
         tab = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(tab, text="DS Guide")
@@ -1052,7 +1016,6 @@ class App(tk.Tk):
             "TRY THIS: Load Sample Data -> exit a car and watch the queue advance -> press Undo twice -> "
             "close roads on the Graph tab and park again.\n"))
 
-    # -------------------- refresh --------------------
     def refresh_all(self):
         s = self.sys
         total, free = s.slots.count(), s.slots.count_free()
